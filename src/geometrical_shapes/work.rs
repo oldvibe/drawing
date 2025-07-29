@@ -1,0 +1,186 @@
+/******************************************** [POINT] *************************************************************************************/
+#[derive(Debug, Clone, Copy)]
+pub struct Point {
+    pub x: i32,
+    pub y: i32,
+}
+
+impl Point {
+    /*********** New ************/
+    pub fn new(a: &Point, b: &Point) -> Self {
+        Point {
+            x: *a,
+            y: *b,
+        }
+    }
+
+    /*********** Random ************/
+    fn random(width: i32, height: i32) -> Self {
+        let mut rng = rand::thread_rng();
+        Point {
+            x: rng.gen_rang(0..width),
+            y: rng.gen(0..height),
+        }
+    }
+}
+
+impl Drawable for Point {
+    type Color = Color;
+    type Output = ();
+
+    fn draw<D>(&self, target: &mut D) -> Result<Self::Output, D::Error>
+        where D: DrawTarget<Self::Color>
+    {
+        target.draw_pixel(self.x, self.y, self.color::<D>())?;
+    }
+
+    fn color(&self) -> Self::Color {
+        Color::rgb(255, 0, 0)
+    }
+}
+
+/********************************************** [LINE] ***********************************************************************************/
+
+#[derive(Debug, Clone, Copy)]
+pub struct Line {
+    pub p1: Point,
+    pub p2: Point,
+}
+
+impl Line {
+    /*********** New ************/
+    pub fn new(a: &Point, b: &Point) -> Self {
+        Line {
+            p1: *a,
+            p2: *b,
+        }
+    }
+
+    /*********** Random ************/
+    fn random(width : i32, height : i32) -> Self {
+        Line {
+            let mut rng = rand::thread_rng();
+        Point {
+            p1: rng.gen_rang(0..width),
+            p2: rng.gen(0..height),
+        }
+        }
+    }
+
+    // Bresenham's line algorithm
+    fn get_line_points(&self) -> Vec<Point> {
+        let mut points = Vec::new();
+        let mut x0 = self.p1.x;
+        let mut y0 = self.p1.y;
+        let x1 = self.p2.x;
+        let y1 = self.p2.y;
+
+        let dx = (x1 - x0).abs();
+        let dy = -(y1 - y0).abs();
+        let sx = if x0 < x1 { 1 } else { -1 };
+        let sy = if y0 < y1 { 1 } else { -1 };
+        let mut err = dx + dy;
+
+        loop {
+            points.push(Point::new(x0, y0));
+            if x0 == x1 && y0 == y1 {
+                break;
+            }
+            let e2 = 2 * err;
+            if e2 >= dy {
+                err += dy;
+                x0 += sx;
+            }
+            if e2 <= dx {
+                err += dx;
+                y0 += sy;
+            }
+        }
+        points
+    }
+}
+
+impl Drawable for Line {
+    type Color = Color;
+    type Output = ();
+
+    fn draw<D>(&self, target: &mut D) -> Result<Self::Output, D::Error>
+        where D: DrawTarget<Self::Color>
+    {
+        let points = self.get_line_points();
+        for point in points {
+            target.draw_pixel(point.x, point.y, self.color())?;
+        }
+        Ok(())
+    }
+
+    fn color(&self) -> Self::Color {
+        Color::rgb(0, 255, 0)
+    }
+}
+
+/******************************************** [TRIANGLE] *************************************************************************************/
+
+// pub struct Triangle {
+//     pub p1: Point,
+//     pub p2: Point,
+//     pub p3: Point,
+// }
+
+// impl Triangle {
+
+//    /*********** New ************/
+//     pub fn new(a: &Point, b: &Point, c: &Point) -> Self {
+//         Triangle {
+//             p1: *a,
+//             p2: *b,
+//             p3: *c,
+//         }
+//     }
+// }
+
+// /*********************************************** [RECTANGLE] **********************************************************************************/
+// pub struct Rectangle  {
+//     p1 : Point,
+//     p2 : Point
+// }
+
+// impl Rectangle {
+
+//    /*********** New ************/
+//     pub fn new(a: &Point, b: &Point) -> Self {
+//         Rectangle {
+//             p1 : *a,
+//             p2 : *b,
+//         }
+//     }
+// }
+
+// /************************************************** [CIRCLE] *******************************************************************************/
+
+// #[derive(Debug, Clone, Copy)]
+// pub struct Circle  {
+//     center : Point,
+//     radius :  i32
+// }
+
+// impl Circle {
+
+//    /*********** New ************/
+//     pub fn new(a : &Point, new : i32) {
+//         Circle {
+//             center : *a,
+//             radius : *new,
+//         }
+//     }
+//     /*********** Random ************/
+//     fn random() -> Self {
+//         let mut rng = rand::thread_rng();
+//         Circle {
+//             center: Point::random(),
+//             radius: rng.gen(),
+//         }
+//     }
+// }
+
+/*********************************************************************************************************************************/
