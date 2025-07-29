@@ -1,3 +1,7 @@
+use crate::geometrical_shapes::{Drawable, DrawTarget};
+use raster::Color;
+use rand::Rng;
+
 /******************************************** [POINT] *************************************************************************************/
 #[derive(Debug, Clone, Copy)]
 pub struct Point {
@@ -7,19 +11,16 @@ pub struct Point {
 
 impl Point {
     /*********** New ************/
-    pub fn new(a: &Point, b: &Point) -> Self {
-        Point {
-            x: *a,
-            y: *b,
-        }
+    pub fn new(x: i32, y: i32) -> Self {
+        Point { x, y }
     }
 
     /*********** Random ************/
-    fn random(width: i32, height: i32) -> Self {
+    pub fn random(width: i32, height: i32) -> Self {
         let mut rng = rand::thread_rng();
         Point {
-            x: rng.gen_rang(0..width),
-            y: rng.gen(0..height),
+            x: rng.gen_range(0..width),
+            y: rng.gen_range(0..height),
         }
     }
 }
@@ -32,9 +33,10 @@ impl Drawable for Point {
         where D: DrawTarget<Self::Color>
     {
         target.draw_pixel(self.x, self.y, self.color::<D>())?;
+        Ok(())
     }
 
-    fn color(&self) -> Self::Color {
+    fn color<D>(&self) -> Self::Color {
         Color::rgb(255, 0, 0)
     }
 }
@@ -57,13 +59,10 @@ impl Line {
     }
 
     /*********** Random ************/
-    fn random(width : i32, height : i32) -> Self {
+    pub fn random(width: i32, height: i32) -> Self {
         Line {
-            let mut rng = rand::thread_rng();
-        Point {
-            p1: rng.gen_rang(0..width),
-            p2: rng.gen(0..height),
-        }
+            p1: Point::random(width, height),
+            p2: Point::random(width, height),
         }
     }
 
@@ -109,12 +108,12 @@ impl Drawable for Line {
     {
         let points = self.get_line_points();
         for point in points {
-            target.draw_pixel(point.x, point.y, self.color())?;
+            target.draw_pixel(point.x, point.y, self.color::<D>())?;
         }
         Ok(())
     }
 
-    fn color(&self) -> Self::Color {
+    fn color<D>(&self) -> Self::Color {
         Color::rgb(0, 255, 0)
     }
 }
@@ -184,3 +183,6 @@ impl Drawable for Line {
 // }
 
 /*********************************************************************************************************************************/
+
+// Implement PixelColor for raster::Color so it can be used as the Color type in Drawable
+impl crate::geometrical_shapes::PixelColor for Color {}

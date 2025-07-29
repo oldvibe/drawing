@@ -22,3 +22,6 @@ pub trait Displayable {
     // here for method display .........
     fn display<D>(&self, target: &mut D) where D: core::fmt::Write;
 }
+
+mod work;
+pub use self::work::{Line, Point};
