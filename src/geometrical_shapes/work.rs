@@ -27,7 +27,11 @@ impl Drawable for Point {
     type Color = Color;
     type Output = ();
 
-    fn draw_with_color<D>(&self, target: &mut D, color: &Self::Color) -> Result<Self::Output, D::Error>
+    fn draw_with_color<D>(
+        &self,
+        target: &mut D,
+        color: &Self::Color
+    ) -> Result<Self::Output, D::Error>
         where D: DrawTarget<Self::Color>
     {
         target.draw_pixel(self.x, self.y, color)?;
@@ -103,7 +107,11 @@ impl Drawable for Line {
         Color::rgb(240, 200, 0)
     }
 
-    fn draw_with_color<D>(&self, target: &mut D, color: &Self::Color) -> Result<Self::Output, D::Error>
+    fn draw_with_color<D>(
+        &self,
+        target: &mut D,
+        color: &Self::Color
+    ) -> Result<Self::Output, D::Error>
         where D: DrawTarget<Self::Color>
     {
         let points = self.get_line_points();
@@ -140,7 +148,11 @@ impl Drawable for Triangle {
         Color::rgb(200, 50, 0)
     }
 
-    fn draw_with_color<D>(&self, target: &mut D, color: &Self::Color) -> Result<Self::Output, D::Error>
+    fn draw_with_color<D>(
+        &self,
+        target: &mut D,
+        color: &Self::Color
+    ) -> Result<Self::Output, D::Error>
         where D: DrawTarget<Self::Color>
     {
         let line1 = Line::new(&self.p1, &self.p2);
@@ -195,25 +207,23 @@ impl Drawable for Rectangle {
         Line::new(&Point::new(x0, y0), &Point::new(x1, y0)).draw_with_color(target, color)?;
         Line::new(&Point::new(x1, y1), &Point::new(x0, y1)).draw_with_color(target, color)?;
         Line::new(&Point::new(x1, y1), &Point::new(x1, y0)).draw_with_color(target, color)?;
-        
+
         Ok(())
     }
 }
 
-
-#[derive(Debug, Clone, Copy)]
-pub struct Circle  {
-    center : Point,
-    radius :  i32
-}
+// #[derive(Debug, Clone, Copy)]
+// pub struct Circle {
+//     center: Point,
+//     radius: i32,
+// }
 
 // impl Circle {
-
-//    /*********** New ************/
-//     pub fn new(a : &Point, new : i32) {
+//     /*********** New ************/
+//     pub fn new(a: &Point, new: i32) {
 //         Circle {
-//             center : *a,
-//             radius : *new,
+//             center: *a,
+//             radius: *new,
 //         }
 //     }
 //     /*********** Random ************/
@@ -224,7 +234,24 @@ pub struct Circle  {
 //             radius: rng.gen(),
 //         }
 //     }
-// }
 
+//     impl Drawable for Circle {
+//         type Color = Color;
+//         type Output = ();
+
+
+//         fn color(&self) -> Self::Color {
+//             Color::rgb(115, 0, 83)
+//         }
+
+//         fn draw_with_color<D>(&self, target: &mut D, color: &Self::Color) -> Result<Self::Output, D::Error>
+//             where D: DrawTarget<Self::Color>
+    
+//             // let (x , y) =  get_circle_points();
+//             Point::new();
+
+
+//     }
+// }
 
 impl crate::geometrical_shapes::PixelColor for Color {}

@@ -44,12 +44,12 @@ fn main() {
     raster::save(&image, "image.png").unwrap();
 }
 
-impl Displayable for Image {
-    fn display<D>(&self, _target: &mut D) where D: std::fmt::Write {
-        raster::save(self, "displayed_image.png").unwrap();
-        println!("Image displayed (saved as displayed_image.png)");
-    }
-}
+// impl Displayable for Image {
+//     fn display<D>(&self, _target: &mut D) where D: std::fmt::Write {
+//         raster::save(self, "displayed_image.png").unwrap();
+//         println!("Image displayed (saved as displayed_image.png)");
+//     }
+// }
 
 
 
