@@ -25,7 +25,7 @@ fn main() {
     gs::Point::random(image.width, image.height).draw(&mut image).unwrap();
     gs::Line::random(image.width, image.height).draw(&mut image).unwrap();
 
-    let rectangle = gs::Rectangle::new(&gs::Point::new(150, 150), &gs::Point::new(200, 500));
+    let rectangle = gs::Rectangle::new(&gs::Point::new(150, 150), &gs::Point::new(50, 500));
     rectangle.draw(&mut image).unwrap();
 
     let triangle = gs::Triangle::new(
@@ -37,19 +37,12 @@ fn main() {
 
    
 
-    // for _ in 1..50 {
-    //     gs::Circle::random(image.width, image.height).draw(&mut image);
-    // }
+    for _ in 1..50 {
+        gs::Circle::random(image.width, image.height).draw(&mut image).unwrap();
+    }
 
     raster::save(&image, "image.png").unwrap();
 }
-
-// impl Displayable for Image {
-//     fn display<D>(&self, _target: &mut D) where D: std::fmt::Write {
-//         raster::save(self, "displayed_image.png").unwrap();
-//         println!("Image displayed (saved as displayed_image.png)");
-//     }
-// }
 
 
 

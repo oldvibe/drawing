@@ -1,6 +1,7 @@
 use crate::geometrical_shapes::{ Drawable, DrawTarget };
 use raster::Color;
 use rand::Rng;
+use rand::thread_rng;
 
 /******************************************** [POINT] *************************************************************************************/
 #[derive(Debug, Clone, Copy)]
@@ -145,7 +146,7 @@ impl Drawable for Triangle {
     type Output = ();
 
     fn color(&self) -> Self::Color {
-        Color::rgb(200, 50, 0)
+        Color::rgb(255, 255, 255)
     }
 
     fn draw_with_color<D>(
@@ -195,7 +196,7 @@ impl Drawable for Rectangle {
     type Output = ();
 
     fn color(&self) -> Self::Color {
-        Color::rgb(0, 0, 255)
+        Color::rgb(255, 255, 255)
     }
 
     fn draw_with_color<D>(&self, target: &mut D, color: &Self::Color) -> Result<Self::Output, D::Error>
@@ -212,46 +213,88 @@ impl Drawable for Rectangle {
     }
 }
 
-// #[derive(Debug, Clone, Copy)]
-// pub struct Circle {
-//     center: Point,
-//     radius: i32,
-// }
 
-// impl Circle {
-//     /*********** New ************/
-//     pub fn new(a: &Point, new: i32) {
-//         Circle {
-//             center: *a,
-//             radius: *new,
-//         }
-//     }
-//     /*********** Random ************/
-//     fn random() -> Self {
-//         let mut rng = rand::thread_rng();
-//         Circle {
-//             center: Point::random(),
-//             radius: rng.gen(),
-//         }
-//     }
+#[derive(Debug, Clone, Copy)]
+pub struct Circle {
+    center: Point,
+    radius: i32,
+}
 
-//     impl Drawable for Circle {
-//         type Color = Color;
-//         type Output = ();
+impl Circle {
+    /*********** New ************/
+    pub fn new(center: &Point, radius: i32) -> Self {
+        Circle {
+            center: *center,
+            radius,
+        }
+    }
 
+    /*********** Random ************/
+    pub fn random(width: i32, height: i32) -> Self {
+        let mut rng = rand::thread_rng();
+        let max_radius = (width.min(height) / 4).max(10); // Reasonable max radius
+        Circle {
+            center: Point::random(width, height),
+            radius: rng.gen_range(10..=max_radius),
+        }
+    }
 
-//         fn color(&self) -> Self::Color {
-//             Color::rgb(115, 0, 83)
-//         }
+    // Bresenham's circle algorithm
+    fn get_circle_points(&self) -> Vec<Point> {
+        let mut points = Vec::new();
+        let xc = self.center.x;
+        let yc = self.center.y;
+        let r = self.radius;
+        
+        let mut x = 0;
+        let mut y = r;
+        let mut p = 1 - r;
 
-//         fn draw_with_color<D>(&self, target: &mut D, color: &Self::Color) -> Result<Self::Output, D::Error>
-//             where D: DrawTarget<Self::Color>
-    
-//             // let (x , y) =  get_circle_points();
-//             Point::new();
+        let mut add_symmetric_points = |px: i32, py: i32| {
+            points.push(Point::new(xc + px, yc + py));
+            points.push(Point::new(xc - px, yc + py));
+            points.push(Point::new(xc + px, yc - py));
+            points.push(Point::new(xc - px, yc - py));
+            points.push(Point::new(xc + py, yc + px));
+            points.push(Point::new(xc - py, yc + px));
+            points.push(Point::new(xc + py, yc - px));
+            points.push(Point::new(xc - py, yc - px));
+        };
 
+        add_symmetric_points(x, y);
 
-//     }
-// }
+        while x < y {
+            x += 1;
+            if p < 0 {
+                p += 2 * x + 1;
+            } else {
+                y -= 1;
+                p += 2 * x - 2 * y + 1;
+            }
+            add_symmetric_points(x, y);
+        }
+        
+        points
+    }
+}
 
+impl Drawable for Circle {
+    type Color = Color;
+    type Output = ();
+
+    fn color(&self) -> Self::Color {
+        let mut rng = rand::thread_rng();
+        Color::rgb(rng.gen_range(0..=255), rng.gen_range(0..=255),rng.gen_range(0..=255))
+    }
+
+    fn draw_with_color<D>(&self, target: &mut D, color: &Self::Color) -> Result<Self::Output, D::Error>
+        where D: DrawTarget<Self::Color>
+    {
+        let points = self.get_circle_points();
+        for point in points {
+            target.draw_pixel(point.x, point.y, color)?;
+        }
+        Ok(())
+    }
+}
 impl crate::geometrical_shapes::PixelColor for Color {}
