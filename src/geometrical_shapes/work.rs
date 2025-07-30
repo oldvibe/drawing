@@ -1,4 +1,4 @@
-use crate::geometrical_shapes::{Drawable, DrawTarget};
+use crate::geometrical_shapes::{ Drawable, DrawTarget };
 use raster::Color;
 use rand::Rng;
 
@@ -10,12 +10,10 @@ pub struct Point {
 }
 
 impl Point {
-    /*********** New ************/
     pub fn new(x: i32, y: i32) -> Self {
         Point { x, y }
     }
 
-    /*********** Random ************/
     pub fn random(width: i32, height: i32) -> Self {
         let mut rng = rand::thread_rng();
         Point {
@@ -29,15 +27,15 @@ impl Drawable for Point {
     type Color = Color;
     type Output = ();
 
-    fn draw<D>(&self, target: &mut D) -> Result<Self::Output, D::Error>
+    fn draw_with_color<D>(&self, target: &mut D, color: &Self::Color) -> Result<Self::Output, D::Error>
         where D: DrawTarget<Self::Color>
     {
-        target.draw_pixel(self.x, self.y, self.color::<D>())?;
+        target.draw_pixel(self.x, self.y, color)?;
         Ok(())
     }
 
-    fn color<D>(&self) -> Self::Color {
-        Color::rgb(255, 0, 0)
+    fn color(&self) -> Self::Color {
+        Color::rgba(241, 255, 38, 1)
     }
 }
 
@@ -50,7 +48,6 @@ pub struct Line {
 }
 
 impl Line {
-    /*********** New ************/
     pub fn new(a: &Point, b: &Point) -> Self {
         Line {
             p1: *a,
@@ -58,7 +55,6 @@ impl Line {
         }
     }
 
-    /*********** Random ************/
     pub fn random(width: i32, height: i32) -> Self {
         Line {
             p1: Point::random(width, height),
@@ -103,18 +99,18 @@ impl Drawable for Line {
     type Color = Color;
     type Output = ();
 
-    fn draw<D>(&self, target: &mut D) -> Result<Self::Output, D::Error>
+    fn color(&self) -> Self::Color {
+        Color::rgb(240, 200, 0)
+    }
+
+    fn draw_with_color<D>(&self, target: &mut D, color: &Self::Color) -> Result<Self::Output, D::Error>
         where D: DrawTarget<Self::Color>
     {
         let points = self.get_line_points();
         for point in points {
-            target.draw_pixel(point.x, point.y, self.color::<D>())?;
+            target.draw_pixel(point.x, point.y, color)?;
         }
         Ok(())
-    }
-
-    fn color<D>(&self) -> Self::Color {
-        Color::rgb(0, 255, 0)
     }
 }
 
@@ -127,8 +123,6 @@ pub struct Triangle {
 }
 
 impl Triangle {
-
-   /*********** New ************/
     pub fn new(a: &Point, b: &Point, c: &Point) -> Self {
         Triangle {
             p1: *a,
@@ -142,34 +136,32 @@ impl Drawable for Triangle {
     type Color = Color;
     type Output = ();
 
-    fn draw<D>(&self, target: &mut D) -> Result<Self::Output, D::Error>
+    fn color(&self) -> Self::Color {
+        Color::rgb(200, 50, 0)
+    }
+
+    fn draw_with_color<D>(&self, target: &mut D, color: &Self::Color) -> Result<Self::Output, D::Error>
         where D: DrawTarget<Self::Color>
     {
         let line1 = Line::new(&self.p1, &self.p2);
         let line2 = Line::new(&self.p2, &self.p3);
         let line3 = Line::new(&self.p3, &self.p1);
 
-        line1.draw(target)?;
-        line2.draw(target)?;
-        line3.draw(target)?;
+        line1.draw_with_color(target, color)?;
+        line2.draw_with_color(target, color)?;
+        line3.draw_with_color(target, color)?;
 
         Ok(())
     }
-
-    fn color<D>(&self) -> Self::Color {
-        Color::rgb(0, 0, 255)
-    }
 }
 
-
-// /*********************************************** [RECTANGLE] **********************************************************************************/
+/*********************************************** [RECTANGLE] **********************************************************************************/
 pub struct Rectangle {
     p1: Point,
     p2: Point,
 }
 
 impl Rectangle {
-    /*********** New ************/
     pub fn new(a: &Point, b: &Point) -> Self {
         Rectangle {
             p1: *a,
@@ -177,7 +169,6 @@ impl Rectangle {
         }
     }
 
-    // /*********** rectangle algo  ************/
     fn get_rectangle_points(&self) -> (i32, i32, i32, i32) {
         let x0 = self.p1.x;
         let y0 = self.p1.y;
@@ -191,26 +182,49 @@ impl Drawable for Rectangle {
     type Color = Color;
     type Output = ();
 
-    fn draw<D>(&self, target: &mut D) -> Result<Self::Output, D::Error>
+    fn color(&self) -> Self::Color {
+        Color::rgb(0, 0, 255)
+    }
+
+    fn draw_with_color<D>(&self, target: &mut D, color: &Self::Color) -> Result<Self::Output, D::Error>
         where D: DrawTarget<Self::Color>
     {
         let (x0, y0, x1, y1) = self.get_rectangle_points();
-        Line::new(&Point::new(x0, y0), &Point::new(x0, y1)).draw(target);
-        Line::new(&Point::new(x0, y0), &Point::new(x1, y0)).draw(target);
-        Line::new(&Point::new(x1, y1), &Point::new(x0, y1)).draw(target);
-        Line::new(&Point::new(x1, y1), &Point::new(x1, y0)).draw(target);
-        // for point in points {
-        //     target.draw_pixel(point.x, point.y, self.color::<D>())?;
-        // }
-        Ok(())
-    }
 
-    fn color<D>(&self) -> Self::Color {
-        Color::rgb(0, 0, 255)
+        Line::new(&Point::new(x0, y0), &Point::new(x0, y1)).draw_with_color(target, color)?;
+        Line::new(&Point::new(x0, y0), &Point::new(x1, y0)).draw_with_color(target, color)?;
+        Line::new(&Point::new(x1, y1), &Point::new(x0, y1)).draw_with_color(target, color)?;
+        Line::new(&Point::new(x1, y1), &Point::new(x1, y0)).draw_with_color(target, color)?;
+        
+        Ok(())
     }
 }
 
-/*********************************************************************************************************************************/
 
-// Implement PixelColor for raster::Color so it can be used as the Color type in Drawable
+#[derive(Debug, Clone, Copy)]
+pub struct Circle  {
+    center : Point,
+    radius :  i32
+}
+
+// impl Circle {
+
+//    /*********** New ************/
+//     pub fn new(a : &Point, new : i32) {
+//         Circle {
+//             center : *a,
+//             radius : *new,
+//         }
+//     }
+//     /*********** Random ************/
+//     fn random() -> Self {
+//         let mut rng = rand::thread_rng();
+//         Circle {
+//             center: Point::random(),
+//             radius: rng.gen(),
+//         }
+//     }
+// }
+
+
 impl crate::geometrical_shapes::PixelColor for Color {}
