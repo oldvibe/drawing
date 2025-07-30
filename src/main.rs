@@ -27,8 +27,8 @@ fn main() {
 
     // image.display();
 
-    // let rectangle = gs::Rectangle::new(&gs::Point::new(150, 150), &gs::Point::new(50, 50));
-    // rectangle.draw(&mut image);
+    let rectangle = gs::Rectangle::new(&gs::Point::new(50, 50), &gs::Point::new(150, 300));
+    rectangle.draw(&mut image);
 
     let triangle = gs::Triangle::new (
             &gs::Point::new(500, 500),

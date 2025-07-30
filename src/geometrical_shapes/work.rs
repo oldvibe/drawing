@@ -163,48 +163,52 @@ impl Drawable for Triangle {
 
 
 // /*********************************************** [RECTANGLE] **********************************************************************************/
-// pub struct Rectangle  {
-//     p1 : Point,
-//     p2 : Point
-// }
+pub struct Rectangle {
+    p1: Point,
+    p2: Point,
+}
 
-// impl Rectangle {
+impl Rectangle {
+    /*********** New ************/
+    pub fn new(a: &Point, b: &Point) -> Self {
+        Rectangle {
+            p1: *a,
+            p2: *b,
+        }
+    }
 
-//    /*********** New ************/
-//     pub fn new(a: &Point, b: &Point) -> Self {
-//         Rectangle {
-//             p1 : *a,
-//             p2 : *b,
-//         }
-//     }
-// }
+    // /*********** rectangle algo  ************/
+    fn get_rectangle_points(&self) -> (i32, i32, i32, i32) {
+        let x0 = self.p1.x;
+        let y0 = self.p1.y;
+        let x1 = self.p2.x;
+        let y1 = self.p2.y;
+        (x0, y0, x1, y1)
+    }
+}
 
-// /************************************************** [CIRCLE] *******************************************************************************/
+impl Drawable for Rectangle {
+    type Color = Color;
+    type Output = ();
 
-// #[derive(Debug, Clone, Copy)]
-// pub struct Circle  {
-//     center : Point,
-//     radius :  i32
-// }
+    fn draw<D>(&self, target: &mut D) -> Result<Self::Output, D::Error>
+        where D: DrawTarget<Self::Color>
+    {
+        let (x0, y0, x1, y1) = self.get_rectangle_points();
+        Line::new(&Point::new(x0, y0), &Point::new(x0, y1)).draw(target);
+        Line::new(&Point::new(x0, y0), &Point::new(x1, y0)).draw(target);
+        Line::new(&Point::new(x1, y1), &Point::new(x0, y1)).draw(target);
+        Line::new(&Point::new(x1, y1), &Point::new(x1, y0)).draw(target);
+        // for point in points {
+        //     target.draw_pixel(point.x, point.y, self.color::<D>())?;
+        // }
+        Ok(())
+    }
 
-// impl Circle {
-
-//    /*********** New ************/
-//     pub fn new(a : &Point, new : i32) {
-//         Circle {
-//             center : *a,
-//             radius : *new,
-//         }
-//     }
-//     /*********** Random ************/
-//     fn random() -> Self {
-//         let mut rng = rand::thread_rng();
-//         Circle {
-//             center: Point::random(),
-//             radius: rng.gen(),
-//         }
-//     }
-// }
+    fn color<D>(&self) -> Self::Color {
+        Color::rgb(0, 0, 255)
+    }
+}
 
 /*********************************************************************************************************************************/
 
