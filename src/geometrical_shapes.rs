@@ -1,7 +1,27 @@
-use crate::geometrical_shapes::{ Drawable, DrawTarget };
 use raster::Color;
-use rand::Rng;
 use raster::Image;
+use rand::Rng;
+
+pub trait PixelColor {}
+
+pub trait Displayable {
+    fn display(&mut self, x: i32, y: i32, color: Color);
+}
+
+pub trait Drawable {
+    type Color: PixelColor;
+    type Output;
+
+    fn draw(&self, target: &mut Image) {
+        self.draw_with_color(target, &self.color())
+    }
+
+    fn draw_with_color(&self, target: &mut Image, color: &Self::Color);
+
+    fn color(&self) -> Self::Color;
+}
+
+
 
 /******************************************** [POINT] *************************************************************************************/
 #[derive(Debug, Clone, Copy)]
@@ -30,13 +50,12 @@ impl Drawable for Point {
 
     fn color(&self) -> Self::Color {
         let mut rng = rand::thread_rng();
-        Color::rgb(rng.gen_range(0..=255), rng.gen_range(0..=255),rng.gen_range(0..=255))
+        Color::rgb(rng.gen_range(0..=255), rng.gen_range(0..=255), rng.gen_range(0..=255))
     }
 
     fn draw_with_color(&self, target: &mut Image, color: &Self::Color) {
-        target.draw_pixel(self.x, self.y, color);
+        target.display(self.x, self.y, color.clone());
     }
-
 }
 
 /********************************************** [LINE] ***********************************************************************************/
@@ -101,13 +120,12 @@ impl Drawable for Line {
 
     fn color(&self) -> Self::Color {
         let mut rng = rand::thread_rng();
-        Color::rgb(rng.gen_range(0..=255), rng.gen_range(0..=255),rng.gen_range(0..=255))
+        Color::rgb(rng.gen_range(0..=255), rng.gen_range(0..=255), rng.gen_range(0..=255))
     }
-    fn draw_with_color(&self, target: &mut Image , color: &Self::Color)
-    {
+    fn draw_with_color(&self, target: &mut Image, color: &Self::Color) {
         let points = self.get_line_points();
         for point in points {
-            target.draw_pixel(point.x, point.y, color);
+            target.display(point.x, point.y, color.clone());
         }
     }
 }
@@ -136,10 +154,10 @@ impl Drawable for Triangle {
 
     fn color(&self) -> Self::Color {
         let mut rng = rand::thread_rng();
-        Color::rgb(rng.gen_range(0..=255), rng.gen_range(0..=255),rng.gen_range(0..=255))
+        Color::rgb(rng.gen_range(0..=255), rng.gen_range(0..=255), rng.gen_range(0..=255))
     }
 
-    fn draw_with_color(&self, target: &mut Image,color: &Self::Color){
+    fn draw_with_color(&self, target: &mut Image, color: &Self::Color) {
         let line1 = Line::new(&self.p1, &self.p2);
         let line2 = Line::new(&self.p2, &self.p3);
         let line3 = Line::new(&self.p3, &self.p1);
@@ -179,21 +197,18 @@ impl Drawable for Rectangle {
 
     fn color(&self) -> Self::Color {
         let mut rng = rand::thread_rng();
-        Color::rgb(rng.gen_range(0..=255), rng.gen_range(0..=255),rng.gen_range(0..=255))
+        Color::rgb(rng.gen_range(0..=255), rng.gen_range(0..=255), rng.gen_range(0..=255))
     }
 
-    fn draw_with_color(&self, target: &mut Image, color: &Self::Color)
-    {
+    fn draw_with_color(&self, target: &mut Image, color: &Self::Color) {
         let (x0, y0, x1, y1) = self.get_rectangle_points();
 
         Line::new(&Point::new(x0, y0), &Point::new(x0, y1)).draw_with_color(target, color);
         Line::new(&Point::new(x0, y0), &Point::new(x1, y0)).draw_with_color(target, color);
         Line::new(&Point::new(x1, y1), &Point::new(x0, y1)).draw_with_color(target, color);
         Line::new(&Point::new(x1, y1), &Point::new(x1, y0)).draw_with_color(target, color);
-
     }
 }
-
 
 #[derive(Debug, Clone, Copy)]
 pub struct Circle {
@@ -203,6 +218,7 @@ pub struct Circle {
 
 impl Circle {
     /*********** New ************/
+     #[allow(dead_code)]
     pub fn new(center: &Point, radius: i32) -> Self {
         Circle {
             center: *center,
@@ -265,27 +281,15 @@ impl Drawable for Circle {
 
     fn color(&self) -> Self::Color {
         let mut rng = rand::thread_rng();
-        Color::rgb(rng.gen_range(0..=255), rng.gen_range(0..=255),rng.gen_range(0..=255))
+        Color::rgb(rng.gen_range(0..=255), rng.gen_range(0..=255), rng.gen_range(0..=255))
     }
 
-    fn draw_with_color(&self, target: &mut Image, color: &Self::Color){
+    fn draw_with_color(&self, target: &mut Image, color: &Self::Color) {
         let points = self.get_circle_points();
         for point in points {
-            target.draw_pixel(point.x, point.y, color);
+            target.display(point.x, point.y, color.clone());
         }
     }
 }
+
 impl crate::geometrical_shapes::PixelColor for Color {}
-
-impl crate::geometrical_shapes::DrawTarget<raster::Color> for raster::Image {
-
-    fn draw_pixel(&mut self, x: i32, y: i32, color: &raster::Color) {
-        if x >= 0 && x < self.width && y >= 0 && y < self.height {
-            self.set_pixel(x, y, color.clone()).expect("REASON")
-        } else {
-            // println!("Error")
-            return ;
-        }
-    }
-}
-
