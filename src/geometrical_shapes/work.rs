@@ -1,7 +1,7 @@
 use crate::geometrical_shapes::{ Drawable, DrawTarget };
 use raster::Color;
 use rand::Rng;
-use rand::thread_rng;
+use raster::Image;
 
 /******************************************** [POINT] *************************************************************************************/
 #[derive(Debug, Clone, Copy)]
@@ -28,20 +28,15 @@ impl Drawable for Point {
     type Color = Color;
     type Output = ();
 
-    fn draw_with_color<D>(
-        &self,
-        target: &mut D,
-        color: &Self::Color
-    ) -> Result<Self::Output, D::Error>
-        where D: DrawTarget<Self::Color>
-    {
-        target.draw_pixel(self.x, self.y, color)?;
-        Ok(())
+    fn color(&self) -> Self::Color {
+        let mut rng = rand::thread_rng();
+        Color::rgb(rng.gen_range(0..=255), rng.gen_range(0..=255),rng.gen_range(0..=255))
     }
 
-    fn color(&self) -> Self::Color {
-        Color::rgba(241, 255, 38, 1)
+    fn draw_with_color(&self, target: &mut Image, color: &Self::Color) {
+        target.draw_pixel(self.x, self.y, color);
     }
+
 }
 
 /********************************************** [LINE] ***********************************************************************************/
@@ -105,21 +100,15 @@ impl Drawable for Line {
     type Output = ();
 
     fn color(&self) -> Self::Color {
-        Color::rgb(240, 200, 0)
+        let mut rng = rand::thread_rng();
+        Color::rgb(rng.gen_range(0..=255), rng.gen_range(0..=255),rng.gen_range(0..=255))
     }
-
-    fn draw_with_color<D>(
-        &self,
-        target: &mut D,
-        color: &Self::Color
-    ) -> Result<Self::Output, D::Error>
-        where D: DrawTarget<Self::Color>
+    fn draw_with_color(&self, target: &mut Image , color: &Self::Color)
     {
         let points = self.get_line_points();
         for point in points {
-            target.draw_pixel(point.x, point.y, color)?;
+            target.draw_pixel(point.x, point.y, color);
         }
-        Ok(())
     }
 }
 
@@ -146,21 +135,18 @@ impl Drawable for Triangle {
     type Output = ();
 
     fn color(&self) -> Self::Color {
-        Color::rgb(255, 255, 255)
+        let mut rng = rand::thread_rng();
+        Color::rgb(rng.gen_range(0..=255), rng.gen_range(0..=255),rng.gen_range(0..=255))
     }
 
-    fn draw_with_color<D>(&self,target: &mut D,color: &Self::Color) -> Result<Self::Output, D::Error>
-        where D: DrawTarget<Self::Color>
-    {
+    fn draw_with_color(&self, target: &mut Image,color: &Self::Color){
         let line1 = Line::new(&self.p1, &self.p2);
         let line2 = Line::new(&self.p2, &self.p3);
         let line3 = Line::new(&self.p3, &self.p1);
 
-        line1.draw_with_color(target, color)?;
-        line2.draw_with_color(target, color)?;
-        line3.draw_with_color(target, color)?;
-
-        Ok(())
+        line1.draw_with_color(target, color);
+        line2.draw_with_color(target, color);
+        line3.draw_with_color(target, color);
     }
 }
 
@@ -192,20 +178,19 @@ impl Drawable for Rectangle {
     type Output = ();
 
     fn color(&self) -> Self::Color {
-        Color::rgb(255, 255, 255)
+        let mut rng = rand::thread_rng();
+        Color::rgb(rng.gen_range(0..=255), rng.gen_range(0..=255),rng.gen_range(0..=255))
     }
 
-    fn draw_with_color<D>(&self, target: &mut D, color: &Self::Color) -> Result<Self::Output, D::Error>
-        where D: DrawTarget<Self::Color>
+    fn draw_with_color(&self, target: &mut Image, color: &Self::Color)
     {
         let (x0, y0, x1, y1) = self.get_rectangle_points();
 
-        Line::new(&Point::new(x0, y0), &Point::new(x0, y1)).draw_with_color(target, color)?;
-        Line::new(&Point::new(x0, y0), &Point::new(x1, y0)).draw_with_color(target, color)?;
-        Line::new(&Point::new(x1, y1), &Point::new(x0, y1)).draw_with_color(target, color)?;
-        Line::new(&Point::new(x1, y1), &Point::new(x1, y0)).draw_with_color(target, color)?;
+        Line::new(&Point::new(x0, y0), &Point::new(x0, y1)).draw_with_color(target, color);
+        Line::new(&Point::new(x0, y0), &Point::new(x1, y0)).draw_with_color(target, color);
+        Line::new(&Point::new(x1, y1), &Point::new(x0, y1)).draw_with_color(target, color);
+        Line::new(&Point::new(x1, y1), &Point::new(x1, y0)).draw_with_color(target, color);
 
-        Ok(())
     }
 }
 
@@ -283,26 +268,24 @@ impl Drawable for Circle {
         Color::rgb(rng.gen_range(0..=255), rng.gen_range(0..=255),rng.gen_range(0..=255))
     }
 
-    fn draw_with_color<D>(&self, target: &mut D, color: &Self::Color) -> Result<Self::Output, D::Error>
-        where D: DrawTarget<Self::Color>
-    {
+    fn draw_with_color(&self, target: &mut Image, color: &Self::Color){
         let points = self.get_circle_points();
         for point in points {
-            target.draw_pixel(point.x, point.y, color)?;
+            target.draw_pixel(point.x, point.y, color);
         }
-        Ok(())
     }
 }
 impl crate::geometrical_shapes::PixelColor for Color {}
 
 impl crate::geometrical_shapes::DrawTarget<raster::Color> for raster::Image {
-    type Error = raster::error::RasterError;
 
-    fn draw_pixel(&mut self, x: i32, y: i32, color: &raster::Color) -> Result<(), Self::Error> {
+    fn draw_pixel(&mut self, x: i32, y: i32, color: &raster::Color) {
         if x >= 0 && x < self.width && y >= 0 && y < self.height {
-            self.set_pixel(x, y, color.clone())
+            self.set_pixel(x, y, color.clone()).expect("REASON")
         } else {
-            Ok(())
+            // println!("Error")
+            return ;
         }
     }
 }
+
