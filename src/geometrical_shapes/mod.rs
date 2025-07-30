@@ -24,4 +24,4 @@ pub trait Displayable {
 }
 
 mod work;
-pub use self::work::{Line, Point};
+pub use self::work::{Line, Point, Triangle};

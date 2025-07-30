@@ -120,23 +120,47 @@ impl Drawable for Line {
 
 /******************************************** [TRIANGLE] *************************************************************************************/
 
-// pub struct Triangle {
-//     pub p1: Point,
-//     pub p2: Point,
-//     pub p3: Point,
-// }
+pub struct Triangle {
+    pub p1: Point,
+    pub p2: Point,
+    pub p3: Point,
+}
 
-// impl Triangle {
+impl Triangle {
 
-//    /*********** New ************/
-//     pub fn new(a: &Point, b: &Point, c: &Point) -> Self {
-//         Triangle {
-//             p1: *a,
-//             p2: *b,
-//             p3: *c,
-//         }
-//     }
-// }
+   /*********** New ************/
+    pub fn new(a: &Point, b: &Point, c: &Point) -> Self {
+        Triangle {
+            p1: *a,
+            p2: *b,
+            p3: *c,
+        }
+    }
+}
+
+impl Drawable for Triangle {
+    type Color = Color;
+    type Output = ();
+
+    fn draw<D>(&self, target: &mut D) -> Result<Self::Output, D::Error>
+        where D: DrawTarget<Self::Color>
+    {
+        let line1 = Line::new(&self.p1, &self.p2);
+        let line2 = Line::new(&self.p2, &self.p3);
+        let line3 = Line::new(&self.p3, &self.p1);
+
+        line1.draw(target)?;
+        line2.draw(target)?;
+        line3.draw(target)?;
+
+        Ok(())
+    }
+
+    fn color<D>(&self) -> Self::Color {
+        Color::rgb(0, 0, 255)
+    }
+}
+
 
 // /*********************************************** [RECTANGLE] **********************************************************************************/
 // pub struct Rectangle  {
