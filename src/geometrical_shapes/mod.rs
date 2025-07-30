@@ -1,3 +1,5 @@
+use raster::Color;
+
 pub trait PixelColor {}
 
 pub trait DrawTarget<Color> {
@@ -23,7 +25,7 @@ pub trait Drawable {
 }
 
 pub trait Displayable {
-    fn display<D>(&self, target: &mut D) where D: core::fmt::Write;
+    fn display(&mut self, x: i32, y: i32, color: Color);
 }
 
 mod work;

@@ -149,11 +149,7 @@ impl Drawable for Triangle {
         Color::rgb(255, 255, 255)
     }
 
-    fn draw_with_color<D>(
-        &self,
-        target: &mut D,
-        color: &Self::Color
-    ) -> Result<Self::Output, D::Error>
+    fn draw_with_color<D>(&self,target: &mut D,color: &Self::Color) -> Result<Self::Output, D::Error>
         where D: DrawTarget<Self::Color>
     {
         let line1 = Line::new(&self.p1, &self.p2);
@@ -298,3 +294,15 @@ impl Drawable for Circle {
     }
 }
 impl crate::geometrical_shapes::PixelColor for Color {}
+
+impl crate::geometrical_shapes::DrawTarget<raster::Color> for raster::Image {
+    type Error = raster::error::RasterError;
+
+    fn draw_pixel(&mut self, x: i32, y: i32, color: &raster::Color) -> Result<(), Self::Error> {
+        if x >= 0 && x < self.width && y >= 0 && y < self.height {
+            self.set_pixel(x, y, color.clone())
+        } else {
+            Ok(())
+        }
+    }
+}
